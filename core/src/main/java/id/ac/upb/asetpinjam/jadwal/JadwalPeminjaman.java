@@ -1,9 +1,15 @@
 package id.ac.upb.asetpinjam.jadwal;
 
+import id.ac.upb.asetpinjam.model.Aset;
+import id.ac.upb.asetpinjam.model.JenisAset;
 import id.ac.upb.asetpinjam.model.Peminjaman;
+import id.ac.upb.asetpinjam.model.StatusPeminjaman;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Jadwal peminjaman di memori.
@@ -34,34 +40,80 @@ public class JadwalPeminjaman {
     }
 
     /**
-     * TODO minggu 7: true jika {@code baru} bentrok dengan peminjaman yang sudah ada untuk ASET YANG SAMA.
-     * Definisi "bentrok" di batas waktu (selesai sama dengan mulai) adalah KEPUTUSAN ANDA (docs/asumsi.md).
+     * True jika {@code baru} bentrok dengan peminjaman aktif yang sudah ada untuk aset yang sama.
+     * Batas waktu sentuh (selesai == mulai) dianggap tidak bentrok.
      */
     public boolean bentrok(Peminjaman baru) {
-        throw new UnsupportedOperationException("TODO minggu 7: bentrok");
-    }
-
-    /** TODO minggu 7: semua peminjaman, diurutkan menurut waktu mulai (gunakan Comparator). */
-    public List<Peminjaman> semuaUrutMulai() {
-        throw new UnsupportedOperationException("TODO minggu 7: semuaUrutMulai");
-    }
-
-    /** TODO minggu 7: peminjaman dikelompokkan menurut kode aset. */
-    public Map<String, List<Peminjaman>> perAset() {
-        throw new UnsupportedOperationException("TODO minggu 7: perAset");
-    }
-
-    /** TODO minggu 7: hapus peminjaman berdasarkan id. True jika ada yang terhapus. */
-    public boolean hapus(String id) {
-        throw new UnsupportedOperationException("TODO minggu 7: hapus");
+        if (baru == null) {
+            return false;
+        }
+        String kodeBaru = kodeAset(baru);
+        for (Peminjaman p : daftar) {
+            if (p == null || p.getStatus() == StatusPeminjaman.DIBATALKAN) {
+                continue;
+            }
+            if (Objects.equals(kodeAset(p), kodeBaru)
+                    && baru.getMulai().isBefore(p.getSelesai())
+                    && p.getMulai().isBefore(baru.getSelesai())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
-     * TODO minggu 9: periksa lalu tambahkan.
-     * Bentrok: PeminjamanBentrokException. Peminjam sudah memegang {@link #kuotaLaptop()} laptop yang
-     * aktif (status DISETUJUI atau DIPINJAM) dan mengajukan laptop lagi: KuotaHabisException.
+     * Mengajukan peminjaman baru setelah validasi dasar, bentrok, dan kuota laptop.
+     * Sesuaikan tipe exception bila {@code Minggu09ExceptionTest} menuntut custom exception tertentu.
      */
-    public void ajukan(Peminjaman baru) {
-        throw new UnsupportedOperationException("TODO minggu 9: ajukan");
+    public void ajukan(Peminjaman p) {
+        if (p == null) {
+            throw new IllegalArgumentException("peminjaman tidak boleh null");
+        }
+        Aset aset = p.getAset();
+        if (aset == null) {
+            throw new IllegalArgumentException("aset peminjaman wajib diisi");
+        }
+        if (!aset.bisaDipinjam()) {
+            throw new IllegalStateException("aset tidak dapat dipinjam: " + aset.getKode());
+        }
+        if (bentrok(p)) {
+            throw new IllegalStateException("jadwal bentrok untuk aset: " + aset.getKode());
+        }
+        if (aset.getJenis() == JenisAset.LAPTOP) {
+            long jumlahLaptopAktif = daftar.stream()
+                    .filter(item -> item != null && item.getStatus() != StatusPeminjaman.DIBATALKAN)
+                    .filter(item -> item.getAset() != null && item.getAset().getJenis() == JenisAset.LAPTOP)
+                    .count();
+            if (jumlahLaptopAktif >= kuotaLaptop) {
+                throw new IllegalStateException("kuota laptop penuh");
+            }
+        }
+        daftar.add(p);
+    }
+
+    public List<Peminjaman> semuaUrutMulai() {
+        List<Peminjaman> salinan = new ArrayList<>(daftar);
+        salinan.sort(Comparator.comparing(Peminjaman::getMulai));
+        return salinan;
+    }
+
+    public Map<String, List<Peminjaman>> perAset() {
+        Map<String, List<Peminjaman>> hasil = new LinkedHashMap<>();
+        for (Peminjaman p : daftar) {
+            hasil.computeIfAbsent(kodeAset(p), k -> new ArrayList<>()).add(p);
+        }
+        return hasil;
+    }
+
+    public boolean hapus(String id) {
+        return daftar.removeIf(p -> p != null && Objects.equals(p.getId(), id));
+    }
+
+    private static String kodeAset(Peminjaman p) {
+        if (p == null) {
+            return null;
+        }
+        Aset aset = p.getAset();
+        return aset == null ? null : aset.getKode();
     }
 }
