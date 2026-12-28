@@ -1,5 +1,7 @@
 package id.ac.upb.asetpinjam.jadwal;
 
+import id.ac.upb.asetpinjam.exception.KuotaHabisException;
+import id.ac.upb.asetpinjam.exception.PeminjamanBentrokException;
 import id.ac.upb.asetpinjam.model.Aset;
 import id.ac.upb.asetpinjam.model.JenisAset;
 import id.ac.upb.asetpinjam.model.Peminjaman;
@@ -49,7 +51,9 @@ public class JadwalPeminjaman {
         }
         String kodeBaru = kodeAset(baru);
         for (Peminjaman p : daftar) {
-            if (p == null || p.getStatus() == StatusPeminjaman.DIBATALKAN) {
+            if (p == null
+                    || p.getStatus() == StatusPeminjaman.DIBATALKAN
+                    || p.getStatus() == StatusPeminjaman.DITOLAK) {
                 continue;
             }
             if (Objects.equals(kodeAset(p), kodeBaru)
@@ -63,7 +67,7 @@ public class JadwalPeminjaman {
 
     /**
      * Mengajukan peminjaman baru setelah validasi dasar, bentrok, dan kuota laptop.
-     * Sesuaikan tipe exception bila {@code Minggu09ExceptionTest} menuntut custom exception tertentu.
+     * Jika gagal, daftar jadwal tidak berubah.
      */
     public void ajukan(Peminjaman p) {
         if (p == null) {
@@ -77,15 +81,19 @@ public class JadwalPeminjaman {
             throw new IllegalStateException("aset tidak dapat dipinjam: " + aset.getKode());
         }
         if (bentrok(p)) {
-            throw new IllegalStateException("jadwal bentrok untuk aset: " + aset.getKode());
+            throw new PeminjamanBentrokException(aset.getKode());
         }
         if (aset.getJenis() == JenisAset.LAPTOP) {
+            String idPeminjam = p.getPeminjam().id();
             long jumlahLaptopAktif = daftar.stream()
-                    .filter(item -> item != null && item.getStatus() != StatusPeminjaman.DIBATALKAN)
+                    .filter(Objects::nonNull)
                     .filter(item -> item.getAset() != null && item.getAset().getJenis() == JenisAset.LAPTOP)
+                    .filter(item -> item.getPeminjam() != null && Objects.equals(item.getPeminjam().id(), idPeminjam))
+                    .filter(item -> item.getStatus() == StatusPeminjaman.DISETUJUI
+                            || item.getStatus() == StatusPeminjaman.DIPINJAM)
                     .count();
-            if (jumlahLaptopAktif >= kuotaLaptop) {
-                throw new IllegalStateException("kuota laptop penuh");
+            if (jumlahLaptopAktif >= kuotaLaptop()) {
+                throw new KuotaHabisException(idPeminjam, kuotaLaptop());
             }
         }
         daftar.add(p);
