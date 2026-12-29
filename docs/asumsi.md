@@ -73,3 +73,10 @@
 - Alasan: Skema sudah mendukung pola satu tabel sehingga query daftar aset lebih sederhana tanpa perlu `JOIN` ke tiga tabel terpisah.
 - Dampak ke kode: `JdbcAsetDAO.simpan()`, `JdbcAsetDAO.petakanAset()`, dan `JdbcPeminjamanDAO.cariById()` (mengambil nama peminjam lewat `JOIN` ke tabel `peminjam` lalu memuat `Aset` lewat `AsetDAO`).
 - Tes yang membuktikan: `Minggu11DaoTest` (memerlukan database PostgreSQL aktif).
+
+## A-11: pemetaan AsetRequest ke atribut AsetFactory
+- Pertanyaan: Bagaimana `AsetService.buat()` memetakan `AsetRequest` ke argumen `AsetFactory.buat()` jika ada field yang `null`?
+- Keputusan: `permintaan` atau `jenis` yang `null` langsung ditolak dengan `IllegalArgumentException`. Untuk `RUANG`, jika `kapasitas` bernilai `null`, lempar `IllegalArgumentException` (tidak diubah menjadi string `"null"`). Untuk `LAPTOP` (`spesifikasi`, `nomorInventaris`) dan `ALAT_LAB` (`laboratorium`, `tingkatRisiko`), atribut diteruskan ke `AsetFactory.buat()` sehingga nilai yang `null` atau tidak valid tetap ditolak sebagai `IllegalArgumentException` dan dipetakan `GlobalExceptionHandler` menjadi HTTP `400`.
+- Alasan: Mencegah `NullPointerException` atau pesan error yang membingungkan serta menjaga agar semua kesalahan input menghasilkan respons HTTP `400`.
+- Dampak ke kode: `AsetService.buat()`, `AsetService.petakanAtribut()`, dan `GlobalExceptionHandler.tanganiArgumenTidakValid()`.
+- Tes yang membuktikan: `Minggu12AsetApiTest` (alur normal CRUD) dan penanganan input pada minggu 13.

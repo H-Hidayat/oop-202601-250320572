@@ -1,0 +1,52 @@
+mvn -pl api spring-boot:run             
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-29T09:19:46.285+07:00  INFO 8284 --- [asetpinjam-api] [           main] i.a.u.a.api.AsetPinjamApplication        : Starting AsetPinjamApplication using Java 21.0.12.1 with PID 8284 (D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320572\api\target\classes started by Faiq-DataSci in D:\Semester 3\Pemrograman Berbasis Objek\Praktikum\oop-202601-250320572\api)
+2026-12-29T09:19:46.287+07:00  INFO 8284 --- [asetpinjam-api] [           main] i.a.u.a.api.AsetPinjamApplication        : No active profile set, falling back to 1 default profile: "default"
+2026-12-29T09:19:47.665+07:00  INFO 8284 --- [asetpinjam-api] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-12-29T09:19:47.707+07:00  INFO 8284 --- [asetpinjam-api] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-29T09:19:47.708+07:00  INFO 8284 --- [asetpinjam-api] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.55]
+2026-12-29T09:19:47.825+07:00  INFO 8284 --- [asetpinjam-api] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-29T09:19:47.826+07:00  INFO 8284 --- [asetpinjam-api] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1470 ms
+2026-12-29T09:19:48.697+07:00  INFO 8284 --- [asetpinjam-api] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2026-12-29T09:19:48.724+07:00  INFO 8284 --- [asetpinjam-api] [           main] i.a.u.a.api.AsetPinjamApplication        : Started AsetPinjamApplication in 3.16 seconds (process running for 3.773)
+2026-12-29T09:34:13.528+07:00  INFO 8284 --- [asetpinjam-api] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-29T09:34:13.529+07:00  INFO 8284 --- [asetpinjam-api] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-29T09:34:13.530+07:00  INFO 8284 --- [asetpinjam-api] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-29T09:34:14.336+07:00  INFO 8284 --- [asetpinjam-api] [nio-8080-exec-5] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 466 ms
+2026-12-29T09:34:29.528+07:00  INFO 8284 --- [asetpinjam-api] [nio-8080-exec-2] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 148 ms
+2026-12-29T09:35:21.026+07:00  INFO 8284 --- [asetpinjam-api] [ionShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-29T09:35:21.049+07:00  INFO 8284 --- [asetpinjam-api] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+[INFO] ---------------------------------------------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ---------------------------------------------------------------------------------------------------------------
+[INFO] Total time:  15:43 min
+[INFO] Finished at: 2026-12-29T09:35:21+07:00
+[INFO] ---------------------------------------------------------------------------------------------------------------
+
+
+.\scripts\uji.ps1 12
+Menjalankan tes minggu 1 sampai 12  (groups: week1 | week2 | week3 | week4 | week5 | week6 | week7 | week8 | week9 | week10 | week11 | week12)
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ---------------------------------------------------------------------------------------------------------------
+[INFO] Reactor Summary for Aset-Pinjam (OOP 202601) 0.1.0:
+[INFO] 
+[INFO] Aset-Pinjam (OOP 202601) .................................................................. SUCCESS [  0.040 s]
+[INFO] Aset-Pinjam Core (minggu 1-11) ............................................................ SUCCESS [ 12.702 s]
+[INFO] Aset-Pinjam API (minggu 12-15) ............................................................ SUCCESS [ 18.586 s]
+[INFO] ---------------------------------------------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ---------------------------------------------------------------------------------------------------------------
+[INFO] Total time:  33.824 s
+[INFO] Finished at: 2026-12-29T09:38:49+07:00
+[INFO] ---------------------------------------------------------------------------------------------------------------
