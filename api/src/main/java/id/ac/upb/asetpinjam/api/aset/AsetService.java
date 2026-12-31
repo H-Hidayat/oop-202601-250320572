@@ -28,6 +28,9 @@ public class AsetService {
         }
         String[] atribut = petakanAtribut(permintaan);
         Aset aset = AsetFactory.buat(permintaan.jenis(), permintaan.kode(), permintaan.nama(), atribut);
+        if (repository.cariByKode(aset.getKode()).isPresent()) {
+            throw new AsetSudahAdaException(aset.getKode());
+        }
         repository.simpan(aset);
         return AsetResponse.dari(aset);
     }

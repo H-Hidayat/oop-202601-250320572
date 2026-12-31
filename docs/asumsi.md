@@ -80,3 +80,10 @@
 - Alasan: Mencegah `NullPointerException` atau pesan error yang membingungkan serta menjaga agar semua kesalahan input menghasilkan respons HTTP `400`.
 - Dampak ke kode: `AsetService.buat()`, `AsetService.petakanAtribut()`, dan `GlobalExceptionHandler.tanganiArgumenTidakValid()`.
 - Tes yang membuktikan: `Minggu12AsetApiTest` (alur normal CRUD) dan penanganan input pada minggu 13.
+
+## A-12: anotasi validasi pada atribut per jenis di AsetRequest
+- Pertanyaan: Anotasi validasi Jakarta mana yang dipasang di `AsetRequest` untuk atribut yang bergantung pada jenis aset (`kapasitas`, `spesifikasi`, `nomorInventaris`, `laboratorium`, `tingkatRisiko`)?
+- Keputusan: `@NotNull` hanya dipasang pada `jenis`, dan `@NotBlank` hanya dipasang pada `kode` dan `nama`. Atribut khusus per jenis (`kapasitas`, `spesifikasi`, `nomorInventaris`, `laboratorium`, `tingkatRisiko`) dibiarkan tanpa `@NotNull` atau `@NotBlank` di level field. Validasi detail sesuai jenis (termasuk kapasitas null/negatif, spesifikasi/nomor inventaris laptop, dan laboratorium/tingkat risiko alat lab) tetap dijalankan di `AsetService.petakanAtribut()` dan `AsetFactory.buat()`.
+- Alasan: Satu record `AsetRequest` dipakai bersama oleh ketiga jenis aset. Kalau anotasi wajib dipasang pada atribut khusus di level field, permintaan `RUANG` akan tertolak karena field milik `LAPTOP` dan `ALAT_LAB` kosong.
+- Dampak ke kode: `AsetRequest`, `AsetController.buat()`, `AsetService.buat()`, `AsetService.petakanAtribut()`, dan `GlobalExceptionHandler.tanganiValidasiGagal()`.
+- Tes yang membuktikan: `Minggu13LanjutanApiTest.kodeKosongDitolakDenganPesanPerField`, `Minggu13LanjutanApiTest.jenisKosongDitolakDenganPesanPerField`, dan `Minggu13LanjutanApiTest.aturanDomainYangDilanggarMenjadi400`.
